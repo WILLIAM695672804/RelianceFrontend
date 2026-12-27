@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const ops = vi.hoisted(() => ({ createQuote: vi.fn(), sendQuote: vi.fn(), getQuotesForRequest: vi.fn() }));
+const ops = vi.hoisted(() => ({ createQuote: vi.fn(), sendQuote: vi.fn(), answerCounter: vi.fn(), getQuotesForRequest: vi.fn() }));
 const matching = vi.hoisted(() => ({ getActiveMission: vi.fn() }));
 vi.mock('../../services/operationsService', () => ops);
 vi.mock('../../services/matchingService', () => ({ default: matching }));
@@ -115,5 +115,17 @@ describe('QuoteEditor', () => {
 
         await waitFor(() => expect(ops.sendQuote).toHaveBeenCalledWith('q9'));
         await waitFor(() => expect(ops.getQuotesForRequest.mock.calls.length).toBeGreaterThan(1));
+    });
+
+    it('répond à la contre-proposition du client', async () => {
+        ops.getQuotesForRequest.mockResolvedValue([{ id: 'q1', status: 'countered', total_amount: 20000, counter_amount: 15000, counter_message: 'Trop cher', breakdown: null, created_at: '2026-12-27' }]);
+        ops.answerCounter.mockResolvedValue({});
+        renderPage();
+
+        expect(await screen.findByText(/Le client propose 15.000 XAF : « Trop cher »/)).toBeInTheDocument();
+        fireEvent.click(screen.getByText('Accepter ce montant'));
+
+        expect(await screen.findByText(/doit encore valider/)).toBeInTheDocument();
+        expect(ops.answerCounter).toHaveBeenCalledWith('q1', true);
     });
 });

@@ -33,7 +33,9 @@ const UserAccountMenu: React.FC = () => {
         <div className="user-account-menu-container" ref={dropdownRef}>
             {/* Avatar Button */}
             <div className="tech-topbar-avatar" onClick={toggleDropdown}>
-                <span className="material-symbols-outlined">account_circle</span>
+                {user?.avatar_url
+                    ? <img src={user.avatar_url} alt="" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+                    : <span className="material-symbols-outlined">account_circle</span>}
             </div>
 
             {/* Dropdown Menu */}

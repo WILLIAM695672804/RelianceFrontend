@@ -37,7 +37,7 @@ const AgencyDashboard: React.FC = () => {
       <h2 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '0.75rem' }}>Équipe</h2>
       {members.map((m: any) => (
         <div key={m.user_id || m.id} className="agency-member-card">
-          <div className="agency-member-avatar">{m.user?.name?.charAt(0) || '?'}</div>
+          <div className="agency-member-avatar">{m.user?.avatar_url ? <img src={m.user.avatar_url} alt="" style={{ width: '100%', height: '100%', borderRadius: 'inherit', objectFit: 'cover' }} /> : (m.user?.name?.charAt(0) || '?')}</div>
           <div className="agency-member-info">
             <div className="agency-member-name">{m.user?.name || 'Membre'}</div>
             <div className="agency-member-role">{m.role || 'Technicien'}</div>

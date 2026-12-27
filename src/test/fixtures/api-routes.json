@@ -717,6 +717,14 @@
  },
  {
   "method": "POST",
+  "uri": "api/v1/quotes/{id}/answer-counter"
+ },
+ {
+  "method": "POST",
+  "uri": "api/v1/quotes/{id}/negotiate"
+ },
+ {
+  "method": "POST",
   "uri": "api/v1/quotes/{id}/reject"
  },
  {
@@ -726,6 +734,10 @@
  {
   "method": "POST",
   "uri": "api/v1/requests"
+ },
+ {
+  "method": "POST",
+  "uri": "api/v1/requests/{id}/cancel"
  },
  {
   "method": "POST",

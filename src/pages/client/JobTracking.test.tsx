@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const ops = vi.hoisted(() => ({ getJobTracking: vi.fn(), getQuotesForRequest: vi.fn(), acceptQuote: vi.fn(), rejectQuote: vi.fn() }));
+const ops = vi.hoisted(() => ({ getJobTracking: vi.fn(), getQuotesForRequest: vi.fn(), acceptQuote: vi.fn(), rejectQuote: vi.fn(), negotiateQuote: vi.fn(), cancelRequest: vi.fn() }));
 const channel = vi.hoisted(() => ({ opts: {} as any }));
 const navigate = vi.hoisted(() => vi.fn());
 vi.mock('../../services/operationsService', () => ops);
@@ -117,7 +117,7 @@ describe('JobTracking', () => {
 
     it("signale un solde insuffisant pour le séquestre et propose de recharger le portefeuille", async () => {
         ops.getQuotesForRequest.mockResolvedValue([devis()]);
-        ops.acceptQuote.mockResolvedValue({ data: { invoice_id: 'f1', escrow: 'insufficient_funds' } });
+        ops.acceptQuote.mockRejectedValue({ isAxiosError: true, response: { status: 402 } });
         renderPage();
 
         fireEvent.click(await screen.findByText('Accepter le devis'));
@@ -146,5 +146,35 @@ describe('JobTracking', () => {
 
         await waitFor(() => expect(screen.getByText('Accepter le devis')).toBeEnabled());
         expect(screen.queryByText(/séquestre/i)).not.toBeInTheDocument();
+    });
+
+    it("négocie un devis à un montant inférieur seulement", async () => {
+        ops.getQuotesForRequest.mockResolvedValueOnce([devis()]).mockResolvedValue([devis({ status: 'countered', counter_amount: 9000 })]);
+        ops.negotiateQuote.mockResolvedValue({});
+        renderPage();
+
+        const field = await screen.findByLabelText('Montant proposé (XAF)');
+        fireEvent.change(field, { target: { value: '12000' } });
+        expect(screen.getByText('Négocier')).toBeDisabled();
+        fireEvent.change(field, { target: { value: '9000' } });
+        fireEvent.click(screen.getByText('Négocier'));
+
+        expect(await screen.findByText(/en attente du technicien/)).toBeInTheDocument();
+        expect(ops.negotiateQuote).toHaveBeenCalledWith('q1', 9000);
+    });
+
+    it("annule la mission avant les travaux, pas après", async () => {
+        vi.spyOn(window, 'confirm').mockReturnValue(true);
+        ops.cancelRequest.mockResolvedValue({ travel_paid: true });
+        const { unmount } = renderPage();
+        fireEvent.click(await screen.findByText('Annuler la mission'));
+        expect(await screen.findByText(/seul le transport a été versé/)).toBeInTheDocument();
+        expect(ops.cancelRequest).toHaveBeenCalledWith('r1');
+        unmount();
+
+        ops.getJobTracking.mockResolvedValue(suivi({ status: 'in_progress' }));
+        renderPage();
+        await screen.findAllByText('Travaux en cours');
+        expect(screen.queryByText('Annuler la mission')).toBeNull();
     });
 });

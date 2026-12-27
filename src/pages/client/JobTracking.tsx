@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { getJobTracking, getQuotesForRequest, acceptQuote, rejectQuote, type Quote } from '../../services/operationsService';
+import { getJobTracking, getQuotesForRequest, acceptQuote, rejectQuote, negotiateQuote, cancelRequest, type Quote } from '../../services/operationsService';
 import { useJobChannel } from '../../hooks/useJobChannel';
 import './JobTracking.css';
 
@@ -23,6 +24,8 @@ const JobTracking: React.FC = () => {
     const [quotes, setQuotes] = useState<Quote[]>([]);
     const [escrow, setEscrow] = useState<'held' | 'insufficient_funds' | null>(null);
     const [loading, setLoading] = useState(true);
+    const [offers, setOffers] = useState<Record<string, string>>({});
+    const [notice, setNotice] = useState<string | null>(null);
     const [actionLoading, setActionLoading] = useState(false);
 
     useEffect(() => {
@@ -77,8 +80,41 @@ const JobTracking: React.FC = () => {
             // L'acceptation place les fonds sous séquestre si le solde le permet.
             setEscrow(res?.data?.escrow ?? null);
             if (tracking?.request_id) await loadQuotes(tracking.request_id);
-        } catch {
-            // silent
+        } catch (error) {
+            // 402 : solde insuffisant, le devis reste à accepter après recharge.
+            if (axios.isAxiosError(error) && error.response?.status === 402) setEscrow('insufficient_funds');
+        } finally {
+            setActionLoading(false);
+        }
+    };
+
+    const failure = (error: unknown) =>
+        setNotice((axios.isAxiosError(error) && error.response?.data?.message) || "L'opération a échoué. Réessayez.");
+
+    const handleNegotiate = async (quoteId: string) => {
+        setActionLoading(true);
+        setNotice(null);
+        try {
+            await negotiateQuote(quoteId, Number(offers[quoteId]));
+            if (tracking?.request_id) await loadQuotes(tracking.request_id);
+        } catch (error) {
+            failure(error);
+        } finally {
+            setActionLoading(false);
+        }
+    };
+
+    const handleCancel = async () => {
+        if (!tracking?.request_id) return;
+        if (!window.confirm("Annuler la mission ? Si le technicien s'est déplacé, son transport lui sera versé.")) return;
+        setActionLoading(true);
+        setNotice(null);
+        try {
+            const { travel_paid } = await cancelRequest(tracking.request_id);
+            setTracking(prev => prev ? { ...prev, status: 'cancelled' } : prev);
+            setNotice(travel_paid ? 'Mission annulée : seul le transport a été versé.' : 'Mission annulée, sans frais.');
+        } catch (error) {
+            failure(error);
         } finally {
             setActionLoading(false);
         }
@@ -202,10 +238,17 @@ const JobTracking: React.FC = () => {
             )}
             {escrow === 'insufficient_funds' && (
                 <div className="jt-card" role="alert">
-                    Devis accepté, mais votre solde ne permet pas le séquestre.{' '}
+                    Votre solde ne permet pas le séquestre : rechargez-le, puis acceptez le devis.{' '}
                     <Link to="/espace-client/wallet">Recharger mon portefeuille</Link>
                 </div>
             )}
+
+            {notice && <div className="jt-card" role="status">{notice}</div>}
+            {quotes.filter(q => q.status === 'countered').map((q) => (
+                <div key={q.id} className="jt-card" role="status">
+                    Vous avez proposé {Number(q.counter_amount).toLocaleString()} XAF au lieu de {Number(q.total_amount).toLocaleString()} XAF : en attente du technicien.
+                </div>
+            ))}
 
             {/* Quotes to review */}
             {quotes.filter(q => q.status === 'sent').length > 0 && (
@@ -228,6 +271,23 @@ const JobTracking: React.FC = () => {
                                 </div>
                             )}
                             <div className="jt-quote-actions">
+                                <input
+                                    type="number"
+                                    min={1}
+                                    aria-label="Montant proposé (XAF)"
+                                    placeholder="Votre prix (XAF)"
+                                    value={offers[q.id] ?? ''}
+                                    onChange={(e) => setOffers({ ...offers, [q.id]: e.target.value })}
+                                />
+                                <button
+                                    className="jt-btn-reject"
+                                    onClick={() => handleNegotiate(q.id)}
+                                    disabled={actionLoading || !(Number(offers[q.id]) > 0 && Number(offers[q.id]) < Number(q.total_amount))}
+                                >
+                                    Négocier
+                                </button>
+                            </div>
+                            <div className="jt-quote-actions">
                                 <button className="jt-btn-reject" onClick={() => handleRejectQuote(q.id)} disabled={actionLoading}>
                                     Refuser
                                 </button>
@@ -238,6 +298,12 @@ const JobTracking: React.FC = () => {
                         </div>
                     ))}
                 </div>
+            )}
+
+            {tracking.request_id && ['pending', 'en_route', 'arrived'].includes(tracking.status) && (
+                <button className="jt-btn-reject" onClick={handleCancel} disabled={actionLoading}>
+                    Annuler la mission
+                </button>
             )}
 
             {/* Completion info */}

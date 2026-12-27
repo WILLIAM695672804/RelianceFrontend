@@ -159,4 +159,14 @@ describe('MatchingResults', () => {
         expect(await screen.findByText(/demande introuvable/i)).toBeInTheDocument();
         expect(ops.createAppointment).not.toHaveBeenCalled();
     });
+
+    it('annonce le transport et renvoie au portefeuille si le solde ne le couvre pas', async () => {
+        req.selectTechnician.mockRejectedValue({ isAxiosError: true, response: { status: 402, data: { message: 'Il manque 500 FCFA.' } } });
+        renderPage({ pathname: '/matching', state: { matchResult: { technicians: [tech({ travel_fee: 2000 })] }, requestId: 'r1' } });
+
+        expect(await screen.findByText(/transport 2.000 XAF/)).toBeInTheDocument();
+        fireEvent.click(screen.getByText('Réserver'));
+        await waitFor(() => expect(window.alert).toHaveBeenCalledWith('Il manque 500 FCFA.'));
+        expect(navigate).toHaveBeenCalledWith('/espace-client/wallet');
+    });
 });

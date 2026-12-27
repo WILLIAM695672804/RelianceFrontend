@@ -34,7 +34,7 @@ const ReviewsList: React.FC = () => {
           {reviews.map(r => (
             <div key={r.id} className="review-card">
               <div className="review-card-top">
-                <div className="review-avatar">{r.reviewer?.name?.charAt(0) || '?'}</div>
+                <div className="review-avatar">{r.reviewer?.avatar_url ? <img src={r.reviewer.avatar_url} alt="" style={{ width: '100%', height: '100%', borderRadius: 'inherit', objectFit: 'cover' }} /> : (r.reviewer?.name?.charAt(0) || '?')}</div>
                 <div><div className="review-name">{r.reviewer?.name || 'Client'}</div><div className="review-date">{new Date(r.created_at).toLocaleDateString('fr-FR')}</div></div>
                 <div className="review-stars">{stars(r.rating)}</div>
               </div>

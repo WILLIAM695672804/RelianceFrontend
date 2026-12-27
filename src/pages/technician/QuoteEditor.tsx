@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { createQuote, sendQuote, getQuotesForRequest, type QuoteBreakdownItem, type Quote } from '../../services/operationsService';
+import { answerCounter, createQuote, sendQuote, getQuotesForRequest, type QuoteBreakdownItem, type Quote } from '../../services/operationsService';
 import matchingService from '../../services/matchingService';
 import './QuoteEditor.css';
 
@@ -107,12 +107,26 @@ const QuoteEditor: React.FC = () => {
         }
     };
 
+    const handleCounter = async (quoteId: string, accept: boolean) => {
+        setError('');
+        setSuccess('');
+        try {
+            await answerCounter(quoteId, accept);
+            setSuccess(accept ? 'Montant accepté : le client doit encore valider le devis.' : 'Prix maintenu : le client en est informé.');
+            if (requestId) setExistingQuotes(await getQuotesForRequest(requestId));
+        } catch (err: any) {
+            setError(err.response?.data?.message || 'Erreur lors de la réponse au client.');
+        }
+    };
+
     const statusLabel = (status: string) => {
         const map: Record<string, { label: string; cls: string }> = {
             draft: { label: 'Brouillon', cls: 'qe-status-draft' },
             sent: { label: 'Envoye', cls: 'qe-status-sent' },
             accepted: { label: 'Accepte', cls: 'qe-status-accepted' },
             rejected: { label: 'Refuse', cls: 'qe-status-rejected' },
+            countered: { label: 'En négociation', cls: 'qe-status-sent' },
+            superseded: { label: 'Remplacé', cls: 'qe-status-expired' },
             expired: { label: 'Expire', cls: 'qe-status-expired' },
         };
         return map[status] || { label: status, cls: '' };
@@ -160,6 +174,13 @@ const QuoteEditor: React.FC = () => {
                                         <span className="qe-quote-date">
                                             {new Date(q.created_at).toLocaleDateString('fr-FR')}
                                         </span>
+                                        {q.status === 'countered' && (
+                                            <>
+                                                <span>Le client propose {Number(q.counter_amount).toLocaleString()} XAF{q.counter_message ? ` : « ${q.counter_message} »` : ''}</span>
+                                                <button className="qe-send-btn" onClick={() => handleCounter(q.id, true)}>Accepter ce montant</button>
+                                                <button className="qe-send-btn" onClick={() => handleCounter(q.id, false)}>Maintenir mon prix</button>
+                                            </>
+                                        )}
                                         {q.status === 'draft' && (
                                             <button className="qe-send-btn" onClick={() => handleSendExisting(q.id)}>
                                                 <span className="material-symbols-outlined">send</span>

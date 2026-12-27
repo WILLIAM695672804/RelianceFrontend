@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { updateJobPhases, updateJobStatus, type TechnicianJob, type JobPhase } from '../../services/operationsService';
 import matchingService from '../../services/matchingService';
+import { jobStatusError } from '../../utils/jobStatusError';
 import './MissionCompletion.css';
 
 const MissionCompletion: React.FC = () => {
@@ -12,6 +13,7 @@ const MissionCompletion: React.FC = () => {
     const [completionNotes, setCompletionNotes] = useState('');
     const [newPhaseTitle, setNewPhaseTitle] = useState('');
     const [loading, setLoading] = useState(true);
+    const [statusError, setStatusError] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
 
     useEffect(() => {
@@ -79,8 +81,8 @@ const MissionCompletion: React.FC = () => {
             });
             setJob(updated);
             navigate('/technicien/dashboard');
-        } catch {
-            // silent
+        } catch (error) {
+            setStatusError(jobStatusError(error));
         } finally {
             setSaving(false);
         }
@@ -123,6 +125,9 @@ const MissionCompletion: React.FC = () => {
 
     return (
         <div className="mc-page">
+            {statusError && (
+                <p role="alert" style={{ padding: '12px 16px', margin: '0 0 16px', borderRadius: 8, background: '#fef2f2', color: '#b91c1c' }}>{statusError}</p>
+            )}
             <div className="mc-header">
                 <button className="mc-back-btn" onClick={() => navigate(-1)}>
                     <span className="material-symbols-outlined">arrow_back</span>

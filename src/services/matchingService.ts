@@ -1,6 +1,8 @@
 import api from './api';
 
 export interface MatchedTechnician {
+  /** Transport, bloqué dès que le technicien accepte. */
+  travel_fee?: number | null;
   id: string;
   name: string;
   avatar_url: string | null;

@@ -14,8 +14,11 @@ export interface Quote {
     issuer?: { id: string; name: string };
     total_amount: number;
     breakdown: QuoteBreakdownItem[] | null;
-    status: 'draft' | 'sent' | 'accepted' | 'rejected' | 'expired';
+    status: 'draft' | 'sent' | 'countered' | 'accepted' | 'rejected' | 'expired' | 'superseded';
     valid_until: string | null;
+    /** Contre-proposition du client, en attente de la réponse du technicien. */
+    counter_amount?: number | null;
+    counter_message?: string | null;
     created_at: string;
     updated_at: string;
 }
@@ -111,6 +114,22 @@ export const acceptQuote = async (id: string) => {
 
 export const rejectQuote = async (id: string): Promise<Quote> => {
     const response = await api.post(`/quotes/${id}/reject`);
+    return response.data.data;
+};
+
+export const negotiateQuote = async (id: string, amount: number): Promise<Quote> => {
+    const response = await api.post(`/quotes/${id}/negotiate`, { amount });
+    return response.data.data;
+};
+
+export const answerCounter = async (id: string, accept: boolean): Promise<Quote> => {
+    const response = await api.post(`/quotes/${id}/answer-counter`, { accept });
+    return response.data.data;
+};
+
+/** Annulation par le client ; `travel_paid` indique si le transport a été versé au technicien. */
+export const cancelRequest = async (requestId: string): Promise<{ travel_paid: boolean }> => {
+    const response = await api.post(`/requests/${requestId}/cancel`, { reason: 'Annulée par le client' });
     return response.data.data;
 };
 

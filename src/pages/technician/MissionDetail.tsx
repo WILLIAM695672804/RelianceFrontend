@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { updateJobStatus, getQuotesForRequest, createJob, type TechnicianJob, type Quote } from '../../services/operationsService';
 import matchingService from '../../services/matchingService';
 import DiagnosticFee from '../../components/finance/DiagnosticFee';
+import { jobStatusError } from '../../utils/jobStatusError';
 import './MissionDetail.css';
 
 const MissionDetail: React.FC = () => {
@@ -12,6 +13,7 @@ const MissionDetail: React.FC = () => {
     const [job, setJob] = useState<TechnicianJob | null>(null);
     const [quotes, setQuotes] = useState<Quote[]>([]);
     const [loading, setLoading] = useState(true);
+    const [statusError, setStatusError] = useState<string | null>(null);
     const [statusUpdating, setStatusUpdating] = useState(false);
 
     useEffect(() => {
@@ -54,11 +56,12 @@ const MissionDetail: React.FC = () => {
     const handleStatusChange = async (newStatus: string) => {
         if (!job) return;
         setStatusUpdating(true);
+        setStatusError(null);
         try {
             const updated = await updateJobStatus(job.id, { status: newStatus });
             setJob(updated);
-        } catch {
-            // silent
+        } catch (error) {
+            setStatusError(jobStatusError(error));
         } finally {
             setStatusUpdating(false);
         }
@@ -90,6 +93,9 @@ const MissionDetail: React.FC = () => {
 
     return (
         <div className="md-page">
+            {statusError && (
+                <p role="alert" style={{ padding: '12px 16px', margin: '0 0 16px', borderRadius: 8, background: '#fef2f2', color: '#b91c1c' }}>{statusError}</p>
+            )}
             {/* Header */}
             <div className="md-header">
                 <button className="md-back-btn" onClick={() => navigate('/technicien/dashboard')}>

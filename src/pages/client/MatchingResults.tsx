@@ -1,3 +1,4 @@
+import axios from 'axios';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import './MatchingResults.css';
@@ -95,7 +96,10 @@ const MatchingResults: React.FC = () => {
             navigate('/espace-client/suivi');
         } catch (error) {
             console.error("Erreur lors de la sélection:", error);
-            alert("Erreur lors de la sélection du technicien.");
+            // 402 : le solde ne couvre pas le transport ; le serveur précise le montant à recharger.
+            const missing = axios.isAxiosError(error) && error.response?.status === 402;
+            alert(missing ? error.response?.data?.message : "Erreur lors de la sélection du technicien.");
+            if (missing) navigate('/espace-client/wallet');
         } finally {
             setSelecting(false);
         }
@@ -179,6 +183,7 @@ const MatchingResults: React.FC = () => {
                                                     </div>
                                                     <div className="mr-tech-price">
                                                         {tech.skills[0]?.hourly_rate ? `${tech.skills[0].hourly_rate.toLocaleString()} XAF/h` : 'Sur devis'}
+                                                        {tech.travel_fee ? ` + transport ${Number(tech.travel_fee).toLocaleString()} XAF` : ''}
                                                     </div>
                                                 </div>
                                             </div>

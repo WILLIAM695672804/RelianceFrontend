@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import RouteMap from '../../components/maps/RouteMap';
 import matchingService from '../../services/matchingService';
+import { jobStatusError } from '../../utils/jobStatusError';
 import { useChat } from '../../context/ChatContext';
 import { createJob, updateJobStatus, type TechnicianJob } from '../../services/operationsService';
 
@@ -67,6 +68,7 @@ const Cockpit: React.FC = () => {
     const [mission, setMission] = useState<ActiveMission | null>(null);
     const [loading, setLoading] = useState(true);
     const [myPosition, setMyPosition] = useState<{ latitude: number; longitude: number } | null>(null);
+    const [statusError, setStatusError] = useState<string | null>(null);
     const [statusUpdating, setStatusUpdating] = useState(false);
 
     // Fetch active mission
@@ -95,11 +97,12 @@ const Cockpit: React.FC = () => {
     // Faire avancer le statut d'un cran (pending -> en_route -> arrived -> ...).
     const handleAdvanceStatus = useCallback(async (nextStatus: string) => {
         if (!mission?.job || statusUpdating) return;
+        setStatusError(null);
         setStatusUpdating(true);
         try {
             const updated = await updateJobStatus(mission.job.id, { status: nextStatus });
             setMission((prev) => prev && prev.job ? { ...prev, job: { ...prev.job, status: updated.status, phases: updated.phases, started_at: updated.started_at } } : prev);
-        } catch { /* silent */ }
+        } catch (error) { setStatusError(jobStatusError(error)); }
         finally { setStatusUpdating(false); }
     }, [mission, statusUpdating]);
 
@@ -190,6 +193,9 @@ const Cockpit: React.FC = () => {
             <section className="tech-cockpit-grid">
                 {/* Left Column */}
                 <div className="tech-cockpit-main">
+                    {statusError && (
+                        <p role="alert" style={{ padding: '12px 16px', margin: '0 0 16px', borderRadius: 8, background: '#fef2f2', color: '#b91c1c' }}>{statusError}</p>
+                    )}
                     <div className="tech-cockpit-hero">
                         <div>
                             <p className="tech-hero-subtitle">Mission active</p>
