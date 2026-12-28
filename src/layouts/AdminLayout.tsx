@@ -13,6 +13,7 @@ const AdminLayout: React.FC = () => {
         if (path.includes('users')) return 'Gestion des Utilisateurs';
         if (path.includes('technicians')) return 'Approbation Techniciens';
         if (path.includes('kyc')) return 'Validation KYC';
+        if (path.includes('finances')) return 'Finances';
         if (path.includes('fees')) return 'Frais & Commissions';
         if (path.includes('analytics')) return 'Analytics & KPIs';
         if (path.includes('demandes')) return 'Gestion des Demandes';
@@ -28,6 +29,7 @@ const AdminLayout: React.FC = () => {
         { to: "/admin/technicians", icon: "engineering", label: "Techniciens" },
         { to: "/admin/kyc", icon: "verified_user", label: "KYC" },
         { to: "/admin/demandes", icon: "assignment", label: "Demandes" },
+        { to: "/admin/finances", icon: "account_balance", label: "Finances" },
         { to: "/admin/fees", icon: "paid", label: "Frais" },
         { to: "/admin/analytics", icon: "analytics", label: "Analytics" },
         { to: "/admin/carte", icon: "map", label: "Carte" },

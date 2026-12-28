@@ -4,12 +4,14 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getInvoices, type Invoice } from '../../services/operationsService';
 import { financeService } from '../../services/financeService';
 import { Loading, EmptyState, ErrorState } from '../../components/common/AsyncStates';
-import { formatXAF, formatDateTime } from '../../utils/format';
+import { feeOf, type FeeRule, formatXAF, formatDateTime } from '../../utils/format';
 import './ClientWallet.css';
 
 const ClientWallet: React.FC = () => {
     const navigate = useNavigate();
     const [balance, setBalance] = useState(0); // Available balance
+    const [methods, setMethods] = useState<string[]>(['momo', 'om', 'card']); // moyens encaissés par le serveur
+    const [feeRule, setFeeRule] = useState<FeeRule | null>(null);
     const [recentInvoices, setRecentInvoices] = useState<Invoice[]>([]);
 
     const qc = useQueryClient();
@@ -64,6 +66,8 @@ const ClientWallet: React.FC = () => {
         try {
             const res = await financeService.getWallet();
             const data = res.data?.data ?? res.data;
+            if (data?.payment_methods) setMethods(data.payment_methods);
+            setFeeRule(data?.fee_rules?.recharge ?? null);
             if (data?.available_balance != null) setBalance(data.available_balance);
             else if (data?.balance != null) setBalance(data.balance);
         } catch {
@@ -406,6 +410,7 @@ const ClientWallet: React.FC = () => {
                                         <div className="cw-pm-logo w-12 h-12 bg-yellow-100 text-yellow-600 font-bold rounded-xl flex items-center justify-center">MOMO</div>
                                         <span className="text-xs font-bold text-slate-700">MTN MoMo</span>
                                     </div>
+                                    {methods.includes('card') && (
                                     <div 
                                         className={`cw-pm-card flex-1 flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all cursor-pointer ${selectedMethod === 'card' ? 'border-blue-500 bg-blue-50' : 'border-slate-100 hover:border-slate-300'}`}
                                         onClick={() => setSelectedMethod('card')}
@@ -413,6 +418,7 @@ const ClientWallet: React.FC = () => {
                                         <div className="cw-pm-logo w-12 h-12 bg-blue-100 text-blue-600 font-bold rounded-xl flex items-center justify-center"><span className="material-symbols-outlined">credit_card</span></div>
                                         <span className="text-xs font-bold text-slate-700">Carte</span>
                                     </div>
+                                    )}
                                 </div>
 
                                 <div className="cw-amount-input mb-6">
@@ -425,6 +431,13 @@ const ClientWallet: React.FC = () => {
                                         className="w-full bg-slate-50 border-none rounded-xl px-4 py-3 font-semibold text-lg text-primary focus:ring-2 focus:ring-primary/20"
                                     />
                                 </div>
+
+                                {feeOf(Number(rechargeAmount), feeRule) > 0 && (
+                                    <p className="text-sm text-slate-500 mb-6">
+                                        Frais : {formatXAF(feeOf(Number(rechargeAmount), feeRule))}. Vous serez crédité de{' '}
+                                        <strong>{formatXAF(Number(rechargeAmount) - feeOf(Number(rechargeAmount), feeRule))}</strong>.
+                                    </p>
+                                )}
 
                                 {(selectedMethod === 'momo' || selectedMethod === 'om') && (
                                     <div className="cw-phone-input mb-6">

@@ -62,7 +62,91 @@ export interface PaginatedResponse<T> {
     total: number;
 }
 
+export interface FinancePerson { id: string; name: string; email: string }
+export interface FinancePage<T> { data: T[]; current_page: number; last_page: number; total: number }
+
+export interface FinanceSummary {
+    balances: number;
+    held: number;
+    recharges: number;
+    admin_credits: number;
+    withdrawals: number;
+    commissions: number;
+    pending_withdrawals: { count: number; amount: number };
+}
+
+export interface FinanceAccount extends FinancePerson {
+    phone: string | null;
+    role: string | null;
+    is_active: boolean;
+    balance: number;
+    held: number;
+    available: number;
+    total_in: number;
+    total_out: number;
+}
+
+export interface FinanceMovement {
+    id: string;
+    account: FinancePerson | null;
+    counterpart: FinancePerson | null;
+    type: 'credit' | 'debit' | string;
+    source: string | null;
+    method: string | null;
+    amount: number;
+    fees: number;
+    balance_after: number;
+    reason: string | null;
+    admin: string | null;
+    created_at: string;
+}
+
+export interface FinanceHold { id: string; account: FinancePerson | null; kind: string; amount: number; created_at: string }
+
+export interface Payout {
+    id: string;
+    payee?: FinancePerson | null;
+    method: string;
+    amount: number;
+    metadata: { phone_number?: string | null; fees?: number; net_amount?: number } | null;
+    created_at: string;
+}
+
 const adminService = {
+    // Supervision des fonds
+    async getFinanceSummary(): Promise<{ data: FinanceSummary }> {
+        return (await api.get('/admin/finance/summary')).data;
+    },
+
+    async getFinanceAccounts(params?: { search?: string; role?: string; page?: number }): Promise<FinancePage<FinanceAccount>> {
+        return (await api.get('/admin/finance/accounts', { params })).data;
+    },
+
+    async getFinanceMovements(params?: { user_id?: string; type?: string; source?: string; from?: string; to?: string; page?: number }): Promise<FinancePage<FinanceMovement>> {
+        return (await api.get('/admin/finance/movements', { params })).data;
+    },
+
+    async getFinanceHolds(params?: { page?: number }): Promise<FinancePage<FinanceHold>> {
+        return (await api.get('/admin/finance/holds', { params })).data;
+    },
+
+    /** `operation_id` identifie la saisie : un double envoi ne crédite qu'une fois. */
+    async creditAccount(userId: string, data: { amount: number; reason: string; operation_id: string }): Promise<{ message: string; data: { balance: number } }> {
+        return (await api.post(`/admin/finance/accounts/${userId}/credit`, data)).data;
+    },
+
+    async getPendingPayouts(params?: { page?: number }): Promise<{ data: Payout[]; meta?: { current_page: number; last_page: number; total: number } }> {
+        return (await api.get('/admin/payouts/pending', { params })).data;
+    },
+
+    async approvePayout(id: string): Promise<{ message: string }> {
+        return (await api.post(`/admin/payouts/${id}/approve`)).data;
+    },
+
+    async rejectPayout(id: string, reason: string): Promise<{ message: string }> {
+        return (await api.post(`/admin/payouts/${id}/reject`, { reason })).data;
+    },
+
     // Dashboard
     async getStats(): Promise<AdminStats> {
         const response = await api.get('/auth/admin/stats');

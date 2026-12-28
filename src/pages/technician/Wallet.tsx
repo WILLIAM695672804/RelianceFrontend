@@ -5,7 +5,7 @@ import './Wallet.css';
 import './Withdrawal.css';
 import { financeService } from '../../services/financeService';
 import { Loading, EmptyState, ErrorState } from '../../components/common/AsyncStates';
-import { formatXAF, formatNumber, formatDate } from '../../utils/format';
+import { feeOf, formatXAF, formatNumber, formatDate } from '../../utils/format';
 
 const Wallet: React.FC = () => {
     const qc = useQueryClient();
@@ -37,6 +37,7 @@ const Wallet: React.FC = () => {
 
     const [showWithdraw, setShowWithdraw] = useState(false);
     const [amount, setAmount] = useState<string>('');
+    const fee = feeOf(Number(amount), wallet?.fee_rules?.withdrawal);
     const [selectedMethod, setSelectedMethod] = useState<string>('');
     const [phoneNumber, setPhoneNumber] = useState<string>('');
     const [submitting, setSubmitting] = useState(false);
@@ -367,12 +368,12 @@ const Wallet: React.FC = () => {
                                         <span className="tech-sum-value" style={{ color: 'var(--tech-primary)' }}>{formatXAF(amount || 0)}</span>
                                     </div>
                                     <div className="tech-summary-line">
-                                        <span className="tech-sum-label">Processing Fee</span>
-                                        <span className="tech-sum-value" style={{ color: 'var(--tech-primary)' }}>{formatXAF(0)}</span>
+                                        <span className="tech-sum-label">Frais de retrait</span>
+                                        <span className="tech-sum-value" style={{ color: 'var(--tech-primary)' }}>{formatXAF(fee)}</span>
                                     </div>
                                     <div className="tech-summary-total">
                                         <span className="tech-sum-label-bold">Vous recevrez</span>
-                                        <span className="tech-sum-total" style={{ color: 'var(--tech-secondary)' }}>{formatXAF(amount || 0)}</span>
+                                        <span className="tech-sum-total" style={{ color: 'var(--tech-secondary)' }}>{formatXAF(Number(amount || 0) - fee)}</span>
                                     </div>
                                 </div>
 

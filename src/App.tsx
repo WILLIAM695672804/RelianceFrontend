@@ -85,6 +85,7 @@ const AdminTechnicians = lazy(() => import('./pages/admin/AdminTechnicians'));
 const AdminKyc = lazy(() => import('./pages/admin/AdminKyc'));
 const AdminDisputes = lazy(() => import('./pages/admin/AdminDisputes'));
 const AdminUpgradeRequests = lazy(() => import('./pages/admin/AdminUpgradeRequests'));
+const AdminFinance = lazy(() => import('./pages/admin/AdminFinance'));
 const AdminFees = lazy(() => import('./pages/admin/AdminFees'));
 const AdminAnalytics = lazy(() => import('./pages/admin/AdminAnalytics'));
 const AdminRequests = lazy(() => import('./pages/admin/AdminRequests'));
@@ -191,6 +192,7 @@ function App() {
             <Route path="kyc" element={<AdminKyc />} />
             <Route path="litiges" element={<AdminDisputes />} />
             <Route path="promotions" element={<AdminUpgradeRequests />} />
+            <Route path="finances" element={<AdminFinance />} />
             <Route path="fees" element={<AdminFees />} />
             <Route path="analytics" element={<AdminAnalytics />} />
             <Route path="demandes" element={<AdminRequests />} />

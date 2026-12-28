@@ -13,6 +13,14 @@ export function formatXAF(amount: number | string | null | undefined): string {
     );
 }
 
+export interface FeeRule { rate: number; fixed: number }
+
+/** Frais retenus sur une opération, selon le barème du serveur (arrondis au franc, au plus le montant). */
+export function feeOf(amount: number, rule?: FeeRule | null): number {
+    if (!rule || !(amount > 0)) return 0;
+    return Math.round(Math.min(amount * rule.rate + rule.fixed, amount));
+}
+
 /** Variante sans suffixe (quand l'UI affiche déjà « XAF » à côté). */
 export function formatNumber(amount: number | string | null | undefined): string {
     const n = Number(amount ?? 0);

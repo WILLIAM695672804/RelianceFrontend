@@ -69,6 +69,22 @@
  },
  {
   "method": "GET",
+  "uri": "api/v1/admin/finance/accounts"
+ },
+ {
+  "method": "GET",
+  "uri": "api/v1/admin/finance/holds"
+ },
+ {
+  "method": "GET",
+  "uri": "api/v1/admin/finance/movements"
+ },
+ {
+  "method": "GET",
+  "uri": "api/v1/admin/finance/summary"
+ },
+ {
+  "method": "GET",
   "uri": "api/v1/admin/map"
  },
  {
@@ -481,6 +497,10 @@
  },
  {
   "method": "POST",
+  "uri": "api/v1/admin/finance/accounts/{id}/credit"
+ },
+ {
+  "method": "POST",
   "uri": "api/v1/admin/ml-models/train"
  },
  {
@@ -786,6 +806,10 @@
  {
   "method": "POST",
   "uri": "api/v1/wallets/convert"
+ },
+ {
+  "method": "POST",
+  "uri": "api/v1/webhooks/fapshi"
  },
  {
   "method": "POST",
