@@ -110,6 +110,12 @@
     left: 50%;
     transform: translateX(-50%);
     z-index: 60;
+    /* Onglets plus larges que la fenêtre : la barre défile au lieu d'être rognée. */
+    width: max-content;
+    max-width: calc(100vw - 1.5rem);
+    box-sizing: border-box;
+    overflow-x: auto;
+    scrollbar-width: none;
     display: flex;
     align-items: center;
     gap: 0.35rem;
@@ -133,6 +139,7 @@
 /* ---- Nav Link (Pill Button) ---- */
 .admin-dock-link {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     gap: 0.4rem;
     padding: 0.55rem 0.9rem;
