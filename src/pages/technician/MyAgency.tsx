@@ -89,8 +89,8 @@ const MyAgency: React.FC = () => {
           {i.role === 'admin' && <p>Vous pourriez aussi gérer l'équipe de cette agence.</p>}
           {agency && <p>Vous devez quitter {agency.name} avant de rejoindre cette agence.</p>}
           <div className="agency-reponse">
-            <button className="agency-btn" disabled={envoi || !!agency} onClick={() => executer(() => agencyService.respond(i.id, 'accept'))}>Accepter</button>
-            <button className="agency-btn secondaire" disabled={envoi} onClick={() => executer(() => agencyService.respond(i.id, 'decline'))}>Refuser</button>
+            <button className="agency-btn" disabled={envoi || !!agency} onClick={() => executer(() => agencyService.accept(i.id))}>Accepter</button>
+            <button className="agency-btn secondaire" disabled={envoi} onClick={() => executer(() => agencyService.decline(i.id))}>Refuser</button>
           </div>
         </div>
       ))}

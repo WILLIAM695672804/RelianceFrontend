@@ -64,8 +64,8 @@ export const agencyService = {
   getInvitations: async (agencyId: string): Promise<SentInvitation[]> => (await api.get(`/agencies/${agencyId}/invitations`)).data.data,
   cancelInvitation: (agencyId: string, id: string) => api.delete(`/agencies/${agencyId}/invitations/${id}`),
   getMyInvitations: async (): Promise<ReceivedInvitation[]> => (await api.get('/agency-invitations')).data.data,
-  respond: async (id: string, answer: 'accept' | 'decline'): Promise<string> =>
-    (await api.post(`/agency-invitations/${id}/${answer}`)).data.message,
+  accept: async (id: string): Promise<string> => (await api.post(`/agency-invitations/${id}/accept`)).data.message,
+  decline: async (id: string): Promise<string> => (await api.post(`/agency-invitations/${id}/decline`)).data.message,
   leave: async (): Promise<string> => (await api.post('/my-agency/leave')).data.message,
   removeMember: (agencyId: string, userId: string) =>
     api.delete(`/agencies/${agencyId}/members/${userId}`),
