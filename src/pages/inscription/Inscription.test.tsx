@@ -62,14 +62,14 @@ describe.each(pages)('Inscription $nom', ({ Page, role, dest, remplir }) => {
     });
 
     it("affiche la première erreur de champ renvoyée par l'API (e-mail déjà pris)", async () => {
-        register.mockRejectedValue({ response: { data: { message: 'invalid', errors: { email: ['Cette adresse est déjà utilisée.'] } } } });
+        register.mockRejectedValue({ response: { data: { message: 'invalid', errors: { email: ['The email has already been taken.'] } } } });
         renderPage();
 
         remplir();
         cocherCgu();
         soumettre();
 
-        expect(await screen.findByText('Cette adresse est déjà utilisée.')).toBeInTheDocument();
+        expect(await screen.findByText('Cette adresse e-mail est déjà utilisée.')).toBeInTheDocument();
         expect(navigate).not.toHaveBeenCalled();
     });
 

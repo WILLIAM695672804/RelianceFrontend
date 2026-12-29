@@ -1,139 +1,88 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { FaShieldAlt, FaArrowLeft, FaSpinner } from 'react-icons/fa';
+import { useEffect, useRef, useState } from 'react';
+import type { ClipboardEvent, FormEvent, KeyboardEvent } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { getRoleDashboard } from '../../utils/roleDashboard';
-import './Auth2FA.css';
+import { Alerte } from '../../components/vitrine/Champs';
+import Icone from '../../components/vitrine/Icone';
+import PageAcces from '../../components/vitrine/PageAcces';
 
-const Auth2FA: React.FC = () => {
-    const navigate = useNavigate();
-    const location = useLocation();
-    const { login } = useAuth();
-    const [otp, setOtp] = useState(['', '', '', '', '', '']);
-    const [error, setError] = useState<string | null>(null);
-    const [loading, setLoading] = useState(false);
-    const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+const VIDE = ['', '', '', '', '', ''];
 
-    // Récupérer email/password passés depuis la page de connexion
-    const credentials = location.state as { email?: string; password?: string } | null;
+const Auth2FA = () => {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+  const [code, setCode] = useState(VIDE);
+  const [erreur, setErreur] = useState('');
+  const [envoi, setEnvoi] = useState(false);
+  const cases = useRef<(HTMLInputElement | null)[]>([]);
+  // Identifiants transmis par la page de connexion.
+  const identifiants = useLocation().state as { email?: string; password?: string; remember?: boolean; from?: string } | null;
 
-    useEffect(() => {
-        if (!credentials?.email) {
-            navigate('/connexion');
-            return;
-        }
-        if (inputRefs.current[0]) {
-            inputRefs.current[0].focus();
-        }
-    }, [credentials, navigate]);
+  useEffect(() => {
+    if (!identifiants?.email) { navigate('/connexion'); return; }
+    cases.current[0]?.focus();
+  }, [identifiants, navigate]);
 
-    const handleChange = (index: number, value: string) => {
-        // Un seul chiffre par case : ni espace, ni lettre, ni collage de plusieurs caractères.
-        if (!/^\d?$/.test(value)) return;
+  const changer = (i: number, valeur: string) => {
+    // Un seul chiffre par case : ni espace, ni lettre.
+    if (!/^\d?$/.test(valeur)) return;
+    setCode(code.map((c, j) => (j === i ? valeur : c)));
+    if (valeur && i < 5) cases.current[i + 1]?.focus();
+  };
 
-        const newOtp = [...otp];
-        newOtp[index] = value;
-        setOtp(newOtp);
+  const coller = (e: ClipboardEvent) => {
+    const chiffres = e.clipboardData.getData('text').replace(/\D/g, '');
+    if (chiffres.length !== 6) return;
+    e.preventDefault();
+    setCode(chiffres.split(''));
+    cases.current[5]?.focus();
+  };
 
-        if (value !== '' && index < 5 && inputRefs.current[index + 1]) {
-            inputRefs.current[index + 1]?.focus();
-        }
-    };
+  const touche = (i: number, e: KeyboardEvent) => {
+    if (e.key === 'Backspace' && code[i] === '' && i > 0) cases.current[i - 1]?.focus();
+  };
 
-    const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'Backspace' && otp[index] === '' && index > 0 && inputRefs.current[index - 1]) {
-            inputRefs.current[index - 1]?.focus();
-        }
-    };
+  const verifier = async (e: FormEvent) => {
+    e.preventDefault();
+    setErreur('');
+    if (code.join('').length !== 6) { setErreur('Veuillez entrer les 6 chiffres du code OTP.'); return; }
+    if (!identifiants?.email || !identifiants.password) { setErreur('Session expirée. Veuillez vous reconnecter.'); return; }
+    setEnvoi(true);
+    try {
+      const { email, password, remember } = identifiants;
+      const resultat = await login({ email, password, code: code.join(''), ...(remember && { remember }) });
+      navigate(identifiants.from || getRoleDashboard(resultat.user?.roles?.[0]?.name ?? 'client'));
+    } catch (err: any) {
+      setErreur(err.response?.data?.message || 'Code invalide');
+      setCode(VIDE);
+      cases.current[0]?.focus();
+    } finally {
+      setEnvoi(false);
+    }
+  };
 
-    const handleVerify = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setError(null);
-        const code = otp.join('');
-
-        if (code.length !== 6) {
-            setError('Veuillez entrer les 6 chiffres du code OTP.');
-            return;
-        }
-
-        if (!credentials?.email || !credentials?.password) {
-            setError('Session expirée. Veuillez vous reconnecter.');
-            return;
-        }
-
-        setLoading(true);
-        try {
-            const result = await login({
-                email: credentials.email,
-                password: credentials.password,
-                code: code,
-            });
-            // Redirection selon le rôle réel (un technicien ou un admin n'arrive pas sur l'espace client).
-            navigate(getRoleDashboard(result.user?.roles?.[0]?.name ?? 'client'));
-        } catch (err: any) {
-            const msg = err.response?.data?.message || 'Code invalide';
-            setError(msg);
-            setOtp(['', '', '', '', '', '']);
-            if (inputRefs.current[0]) {
-                inputRefs.current[0].focus();
-            }
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    return (
-        <div className="auth-2fa-container">
-            <div className="auth-2fa-card">
-                <button className="back-button" onClick={() => navigate('/connexion')}>
-                    <FaArrowLeft /> Retour
-                </button>
-
-                <div className="auth-2fa-header">
-                    <div className="shield-icon-wrapper">
-                        <FaShieldAlt />
-                    </div>
-                    <h2>Vérification en 2 étapes</h2>
-                    <p>Entrez le code à 6 chiffres de votre application d'authentification.</p>
-                </div>
-
-                {error && (
-                    <div style={{
-                        background: 'rgba(220,38,38,0.1)',
-                        color: '#dc2626',
-                        padding: '12px 16px',
-                        borderRadius: '8px',
-                        marginBottom: '16px',
-                        fontSize: '0.9rem',
-                        textAlign: 'center'
-                    }}>
-                        {error}
-                    </div>
-                )}
-
-                <form onSubmit={handleVerify} className="auth-2fa-form">
-                    <div className="otp-inputs">
-                        {otp.map((digit, index) => (
-                            <input
-                                key={index}
-                                type="text"
-                                maxLength={1}
-                                value={digit}
-                                onChange={(e) => handleChange(index, e.target.value)}
-                                onKeyDown={(e) => handleKeyDown(index, e)}
-                                ref={(el) => { inputRefs.current[index] = el; }}
-                                className="otp-digit-input"
-                            />
-                        ))}
-                    </div>
-
-                    <button type="submit" className="verify-button" disabled={loading}>
-                        {loading ? <><FaSpinner className="spin-icon" /> Vérification...</> : 'Vérifier & Se connecter'}
-                    </button>
-                </form>
-            </div>
+  return (
+    <PageAcces>
+      <button type="button" className="vt-bouton vt-bouton--gris vt-retour" onClick={() => navigate('/connexion')}><Icone nom="retour" taille={18} />Retour</button>
+      <Icone nom="bouclier" taille={60} />
+      <h1>Vérification en 2 étapes</h1>
+      <p className="vt-texte vt-texte--moyen">Entrez le code à 6 chiffres de votre application d'authentification.</p>
+      {erreur && <Alerte>{erreur}</Alerte>}
+      <form onSubmit={verifier}>
+        <div className="vt-code" role="group" aria-label="Code à 6 chiffres">
+          {code.map((chiffre, i) => (
+            <input
+              key={i} ref={(el) => { cases.current[i] = el; }} className="otp-digit-input" type="text" inputMode="numeric" maxLength={1}
+              autoComplete={i === 0 ? 'one-time-code' : 'off'} aria-label={`Chiffre ${i + 1}`} aria-invalid={erreur ? true : undefined}
+              value={chiffre} onChange={(e) => changer(i, e.target.value)} onKeyDown={(e) => touche(i, e)} onPaste={coller}
+            />
+          ))}
         </div>
-    );
+        <button type="submit" className="vt-bouton vt-bouton--large" disabled={envoi}>{envoi ? 'Vérification…' : 'Vérifier et se connecter'}</button>
+      </form>
+    </PageAcces>
+  );
 };
 
 export default Auth2FA;

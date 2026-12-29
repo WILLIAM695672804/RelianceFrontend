@@ -19,6 +19,7 @@ import Connexion from './pages/Connexion';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import Legal from './pages/Legal';
+import PageIntrouvable from './pages/PageIntrouvable';
 import InscriptionClient from './pages/inscription/InscriptionClient';
 import InscriptionTechnicien from './pages/inscription/InscriptionTechnicien';
 import InscriptionAgence from './pages/inscription/InscriptionAgence';
@@ -131,6 +132,7 @@ function App() {
             <Route path="/auth/verify-email" element={<VerifyEmail />} />
 
             <Route path="/artisan/:id" element={<PublicTechProfile />} />
+            <Route path="*" element={<PageIntrouvable />} />
           </Route>
 
           {/* Espace Client — Protégé par rôle */}

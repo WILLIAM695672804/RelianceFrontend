@@ -49,7 +49,7 @@ describe('VerifyEmail', () => {
         renderAt('?url=%2Fx');
 
         expect(await screen.findByText('Lien expiré')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /retour a la connexion/i })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /retour à la connexion/i })).toBeInTheDocument();
     });
 
     it("reconstitue l'appel de vérification à partir du lien direct", async () => {

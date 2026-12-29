@@ -20,6 +20,7 @@ export interface LoginData {
     email: string;
     password: string;
     code?: string; // 2FA TOTP code
+    remember?: boolean; // session prolongée
 }
 
 export interface AuthResponse {

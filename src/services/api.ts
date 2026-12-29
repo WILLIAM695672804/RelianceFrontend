@@ -21,6 +21,7 @@ let csrfReady: Promise<void> | null = null;
 const ensureCsrfCookie = () => {
     if (!csrfReady) {
         csrfReady = axios.get(`${API_BASE}/sanctum/csrf-cookie`, { withCredentials: true }).then(() => undefined);
+        csrfReady.catch(() => { csrfReady = null; });
     }
     return csrfReady;
 };
@@ -38,6 +39,12 @@ api.interceptors.request.use(async (config) => {
 api.interceptors.response.use(
     (response) => response,
     (error) => {
+        // 419 : jeton CSRF périmé (session expirée, ou remplacée par une réponse concurrente au chargement).
+        // La requête n'a pas été traitée : on renouvelle le jeton et on la rejoue une seule fois.
+        if (error.response?.status === 419 && error.config && !error.config.csrfRejoue) {
+            csrfReady = null;
+            return api({ ...error.config, csrfRejoue: true } as typeof error.config);
+        }
         if (error.response?.status === 401) {
             const url = error.config?.url || '';
             const isAuthCheck = url.includes('/auth/me') || url.includes('/auth/login');

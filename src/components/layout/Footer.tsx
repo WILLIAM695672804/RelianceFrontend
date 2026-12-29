@@ -1,85 +1,81 @@
-import React from 'react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { FaFacebook, FaTwitter, FaLinkedin, FaEnvelope, FaPhone, FaMapMarkerAlt } from 'react-icons/fa';
-import './Footer.css';
+import api from '../../services/api';
+import { VITRINE } from '../../config/vitrine';
+import Icone from '../vitrine/Icone';
 
-const Footer: React.FC = () => {
-    return (
-        <footer id="contact" className="footer">
-            <div className="container">
-                <div className="footer-grid">
-                    {/* Column 1: Logo & Mission */}
-                    <div className="footer-column">
-                        <h3 className="footer-logo">Reliance</h3>
-                        <p className="footer-mission">
-                            Venir en aide aux clients en les connectant avec des techniciens qualifiés pour répondre à leurs besoins de dépannage et maintenance.
-                        </p>
-                        <div className="social-links">
-                            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FaFacebook /></a>
-                            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="Twitter"><FaTwitter /></a>
-                            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><FaLinkedin /></a>
-                        </div>
-                    </div>
+const LIENS = [
+  ['Accueil', '/'], ['À propos', '/qui-sommes-nous'], ['Services', '/depannage-maintenance'],
+  ['Contact', '/contact'], ['CGU', '/cgu'], ['Confidentialité', '/confidentialite'],
+];
+const RESEAUX = [['facebook', 'Facebook'], ['x', 'X'], ['linkedin', 'LinkedIn']] as const;
 
-                    {/* Column 2: Navigation */}
-                    <div className="footer-column">
-                        <h4 className="footer-title">Navigation</h4>
-                        <ul className="footer-links">
-                            <li><a href="#accueil">Accueil</a></li>
-                            <li><a href="#mission">À propos</a></li>
-                            <li><a href="#services">Services</a></li>
-                            <li><a href="#contact">Contact</a></li>
-                            <li><Link to="/cgu">CGU</Link></li>
-                            <li><Link to="/confidentialite">Confidentialité</Link></li>
-                        </ul>
-                    </div>
+const Newsletter = () => {
+  const [email, setEmail] = useState('');
+  const [etat, setEtat] = useState<'saisie' | 'envoi' | 'recu' | 'echec'>('saisie');
 
-                    {/* Column 3: Contact */}
-                    <div className="footer-column">
-                        <h4 className="footer-title">Contact</h4>
-                        <ul className="footer-contact">
-                            <li>
-                                <FaMapMarkerAlt className="contact-icon" />
-                                <span>Yaoundé, Cameroun</span>
-                            </li>
-                            <li>
-                                <FaEnvelope className="contact-icon" />
-                                <span>contact@reliance.cm</span>
-                            </li>
-                            <li>
-                                <FaPhone className="contact-icon" />
-                                <span>+237 XXX XXX XXX</span>
-                            </li>
-                        </ul>
-                    </div>
+  // Aucune route dédiée côté serveur : la demande est déposée parmi les messages de contact.
+  const envoyer = async (e: FormEvent) => {
+    e.preventDefault();
+    setEtat('envoi');
+    try {
+      await api.post('/contact', { name: email, email, subject: 'Newsletter', message: "Demande d'abonnement à la newsletter." });
+      setEmail('');
+      setEtat('recu');
+    } catch {
+      setEtat('echec');
+    }
+  };
 
-                    {/* Column 4: Newsletter */}
-                    <div className="footer-column">
-                        <h4 className="footer-title">Newsletter</h4>
-                        <p className="newsletter-text">
-                            Restez informé des nouvelles fonctionnalités et actualités.
-                        </p>
-                        <form className="newsletter-form" onSubmit={(e) => { e.preventDefault(); const i = (e.currentTarget.elements.namedItem('nl') as HTMLInputElement); if (i?.value) { alert('Merci ! Vous êtes abonné à la newsletter.'); i.value = ''; } }}>
-                            <input
-                                type="email"
-                                name="nl"
-                                required
-                                placeholder="Votre email"
-                                className="newsletter-input"
-                            />
-                            <button type="submit" className="btn btn-primary">
-                                S'abonner
-                            </button>
-                        </form>
-                    </div>
+  return (
+    <form className="vt-newsletter" onSubmit={envoyer}>
+      <h2>Newsletter</h2>
+      <label htmlFor="newsletter-email">Restez informé des nouvelles fonctionnalités et actualités.</label>
+      <input id="newsletter-email" type="email" className="vt-saisie" placeholder="Votre e-mail" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+      <button type="submit" className="vt-bouton vt-bouton--large" disabled={etat === 'envoi'}>S'abonner</button>
+      <div role="status">
+        {etat === 'recu' && <p>Votre demande d'abonnement est enregistrée.</p>}
+        {etat === 'echec' && <p>L'envoi a échoué. Réessayez dans un instant.</p>}
+      </div>
+    </form>
+  );
+};
+
+/** « fond » est la couleur de la section précédente, visible derrière l'arrondi. */
+const Footer = ({ fond = 'blanc' }: { fond?: 'blanc' | 'gris' | 'orange' }) => {
+  const reseaux = RESEAUX.filter(([cle]) => VITRINE.reseaux[cle]);
+  return (
+    <div className={`vt-fond--${fond}`}>
+      <footer className="vt-pied">
+        <div className="vt-pied-cadre">
+          <div className="vt-pied-grille">
+            <div className="vt-pied-marque">
+              <div className="vt-pied-nom"><Icone nom="logo" taille={56} c1="#ffffff" c2="#ff6b00" />Reliance</div>
+              <p>Venir en aide aux clients en les connectant avec des techniciens qualifiés pour répondre à leurs besoins de dépannage et maintenance.</p>
+              {reseaux.length > 0 && (
+                <div className="vt-reseaux">
+                  {reseaux.map(([cle, nom]) => <a key={cle} className="vt-rond" href={VITRINE.reseaux[cle]} aria-label={nom} target="_blank" rel="noreferrer"><Icone nom={cle} taille={20} /></a>)}
                 </div>
-
-                <div className="footer-bottom">
-                    <p>&copy; 2026 Reliance Platform. Tous droits réservés.</p>
-                </div>
+              )}
             </div>
-        </footer>
-    );
+            <nav className="vt-pied-colonne" aria-label="Pied de page">
+              <h2>Navigation</h2>
+              {LIENS.map(([libelle, vers]) => <Link key={vers} to={vers}>{libelle}</Link>)}
+            </nav>
+            <div className="vt-pied-colonne">
+              <h2>Contact</h2>
+              <span>{VITRINE.adresse}</span>
+              {VITRINE.email && <a href={`mailto:${VITRINE.email}`}>{VITRINE.email}</a>}
+              {VITRINE.telephone && <a href={`tel:${VITRINE.telephone.replace(/\s/g, '')}`}>{VITRINE.telephone}</a>}
+            </div>
+            <Newsletter />
+          </div>
+          <p className="vt-mentions">© {new Date().getFullYear()} Reliance Platform. Tous droits réservés.</p>
+        </div>
+      </footer>
+    </div>
+  );
 };
 
 export default Footer;

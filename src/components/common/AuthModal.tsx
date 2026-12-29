@@ -1,55 +1,37 @@
-import React from 'react';
+import { useEffect, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { FaTimes, FaEnvelope, FaUserTie } from 'react-icons/fa';
-import { useNavigate } from 'react-router-dom';
-import './AuthModal.css';
+import Icone from '../vitrine/Icone';
+import '../vitrine/vitrine.css';
 
-const AuthModal: React.FC = () => {
-    const { isAuthModalOpen, closeAuthModal } = useAuth();
-    const navigate = useNavigate();
+/** Invite le visiteur à se connecter avant de contacter un technicien. */
+const AuthModal = () => {
+  const { isAuthModalOpen, closeAuthModal } = useAuth();
+  const navigate = useNavigate();
+  const fenetre = useRef<HTMLDialogElement>(null);
 
-    if (!isAuthModalOpen) return null;
+  // <dialog> modal : le navigateur retient le focus, gère Échap et rend le focus à la fermeture.
+  useEffect(() => { if (isAuthModalOpen) fenetre.current?.showModal?.(); }, [isAuthModalOpen]);
 
-    const handleLoginClient = () => {
-        closeAuthModal();
-        navigate('/connexion');
-    };
+  if (!isAuthModalOpen) return null;
+  const aller = (vers: string) => { closeAuthModal(); navigate(vers); };
 
-    const handleLoginTech = () => {
-        closeAuthModal();
-        navigate('/connexion');
-    };
-
-    return (
-        <div className="auth-modal-overlay">
-            <div className="auth-modal-content">
-                <button className="auth-modal-close" onClick={closeAuthModal}>
-                    <FaTimes />
-                </button>
-                
-                <h2 className="auth-modal-title">Rejoignez la communauté</h2>
-                <p className="auth-modal-subtitle">Connectez-vous pour interagir avec les artisans, aimer leurs réalisations et demander des interventions.</p>
-
-                <div className="auth-modal-actions">
-                    <button className="btn-auth-social email" onClick={handleLoginClient}>
-                        <FaEnvelope /> Se connecter / S'inscrire
-                    </button>
-
-                    <div className="auth-divider">
-                        <span>ou</span>
-                    </div>
-
-                    <button className="btn-auth-pro" onClick={handleLoginTech}>
-                        <FaUserTie /> Je suis un Professionnel
-                    </button>
-                </div>
-
-                <p className="auth-modal-footer">
-                    En continuant, vous acceptez nos <strong>Conditions d'Utilisation</strong> et notre <strong>Politique de Confidentialité</strong>.
-                </p>
-            </div>
-        </div>
-    );
+  return (
+    <dialog ref={fenetre} className="vt vt-dialogue" aria-labelledby="titre-rejoindre" onClose={closeAuthModal} onClick={(e) => { if (e.target === e.currentTarget) closeAuthModal(); }}>
+      <div className="vt-fenetre">
+        <button type="button" className="vt-rond vt-fenetre-fermer" aria-label="Fermer" onClick={closeAuthModal}><Icone nom="croix" taille={20} /></button>
+        <Icone nom="logo" taille={72} />
+        <h2 id="titre-rejoindre">Rejoignez la communauté</h2>
+        <p className="vt-texte vt-texte--moyen">Connectez-vous pour interagir avec les techniciens, aimer leurs réalisations et demander des interventions.</p>
+        <button type="button" className="vt-bouton vt-bouton--large" onClick={() => aller('/connexion')}>Se connecter ou s'inscrire</button>
+        <div className="vt-ou">ou</div>
+        <button type="button" className="vt-bouton vt-bouton--large vt-bouton--bordure" onClick={() => aller('/connexion')}>Je suis un professionnel</button>
+        <p className="vt-texte vt-texte--petit">
+          En continuant, vous acceptez nos <Link className="vt-lien-texte" to="/cgu" onClick={closeAuthModal}>conditions d'utilisation</Link> et notre <Link className="vt-lien-texte" to="/confidentialite" onClick={closeAuthModal}>politique de confidentialité</Link>.
+        </p>
+      </div>
+    </dialog>
+  );
 };
 
 export default AuthModal;

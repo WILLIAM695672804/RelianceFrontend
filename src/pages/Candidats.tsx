@@ -1,149 +1,53 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
 import Footer from '../components/layout/Footer';
-import HeroCarousel from '../components/common/HeroCarousel';
-import '../styles/variables.css';
-import './Candidats.css';
+import Icone from '../components/vitrine/Icone';
+import { Bandeau, Bouton, Boutons, Carte, Ouverture, Points, Section } from '../components/vitrine/Elements';
+import type { NomIcone } from '../components/vitrine/dessins';
 
-interface JobListing {
-    title: string;
-    positions: number;
-}
-
-interface ExpertiseCategory {
-    category: string;
-    jobs: JobListing[];
-}
-
-const expertiseData: ExpertiseCategory[] = [
-    {
-        category: 'PLOMBERIE',
-        jobs: [
-            { title: 'Plombier résidentiel', positions: 12 },
-            { title: 'Plombier industriel', positions: 8 },
-            { title: 'Installateur sanitaire', positions: 6 },
-            { title: 'Technicien en chauffage', positions: 5 },
-            { title: 'Spécialiste tuyauterie', positions: 4 },
-        ],
-    },
-    {
-        category: 'ÉLECTRICITÉ',
-        jobs: [
-            { title: 'Électricien bâtiment', positions: 15 },
-            { title: 'Électricien industriel', positions: 9 },
-            { title: 'Technicien câblage réseau', positions: 7 },
-            { title: 'Installateur solaire', positions: 6 },
-            { title: 'Technicien haute tension', positions: 3 },
-        ],
-    },
-    {
-        category: 'SÉCURITÉ & SURVEILLANCE',
-        jobs: [
-            { title: 'Installateur caméras CCTV', positions: 10 },
-            { title: 'Technicien alarme', positions: 8 },
-            { title: 'Spécialiste contrôle d\'accès', positions: 5 },
-            { title: 'Technicien vidéosurveillance IP', positions: 6 },
-        ],
-    },
-    {
-        category: 'GPS & TRACKING',
-        jobs: [
-            { title: 'Installateur GPS véhicule', positions: 7 },
-            { title: 'Technicien géolocalisation', positions: 5 },
-            { title: 'Spécialiste fleet management', positions: 4 },
-            { title: 'Technicien télématique', positions: 3 },
-        ],
-    },
-    {
-        category: 'INFORMATIQUE',
-        jobs: [
-            { title: 'Technicien maintenance PC', positions: 11 },
-            { title: 'Administrateur réseau', positions: 6 },
-            { title: 'Technicien support IT', positions: 8 },
-            { title: 'Installateur fibre optique', positions: 5 },
-            { title: 'Réparateur smartphones', positions: 9 },
-        ],
-    },
-    {
-        category: 'MAINTENANCE GÉNÉRALE',
-        jobs: [
-            { title: 'Technicien polyvalent', positions: 14 },
-            { title: 'Agent de maintenance', positions: 10 },
-            { title: 'Climaticien / Frigoriste', positions: 7 },
-            { title: 'Peintre en bâtiment', positions: 6 },
-            { title: 'Menuisier / Charpentier', positions: 5 },
-        ],
-    },
+const DOMAINES: { nom: string; icone: NomIcone; metiers: string[] }[] = [
+  { nom: 'Plomberie', icone: 'robinet', metiers: ['Plombier résidentiel', 'Plombier industriel', 'Installateur sanitaire', 'Technicien en chauffage', 'Spécialiste tuyauterie'] },
+  { nom: 'Électricité', icone: 'eclair', metiers: ['Électricien bâtiment', 'Électricien industriel', 'Technicien câblage réseau', 'Installateur solaire', 'Technicien haute tension'] },
+  { nom: 'Sécurité et surveillance', icone: 'camera', metiers: ['Installateur caméras de surveillance', 'Technicien alarme', "Spécialiste contrôle d'accès", 'Technicien vidéosurveillance IP'] },
+  { nom: 'GPS et tracking', icone: 'gps', metiers: ['Installateur GPS véhicule', 'Technicien géolocalisation', 'Spécialiste gestion de flotte', 'Technicien télématique'] },
+  { nom: 'Informatique', icone: 'ordinateur', metiers: ['Technicien maintenance PC', 'Administrateur réseau', 'Technicien support informatique', 'Installateur fibre optique', 'Réparateur smartphones'] },
+  { nom: 'Maintenance générale', icone: 'tournevis', metiers: ['Technicien polyvalent', 'Agent de maintenance', 'Climaticien, frigoriste', 'Peintre en bâtiment', 'Menuisier, charpentier'] },
 ];
 
-const candidatSlides = [
-    {
-        image: '/images/candidats-hero-bg.png',
-        title: <>Devenir Technicien Reliance<br />Simple et sécuritaire</>,
-        subtitle: (
-            <ul className="cand-hero-list" style={{ listStyle: 'none', padding: 0 }}>
-                <li>- Nous vérifions et certifions votre profil professionnel</li>
-                <li>- Nous vous connectons avec des clients qualifiés</li>
-                <li>- Nous garantissons le paiement de vos interventions</li>
-                <li>- Nous vous accompagnons dans votre développement</li>
-            </ul>
-        )
-    },
-    {
-        image: 'https://images.unsplash.com/photo-1581094794329-c8112a89af12?w=1600&h=900&fit=crop',
-        title: <>REJOIGNEZ NOTRE RÉSEAU<br />D'EXPERTS CERTIFIÉS</>,
-        subtitle: "Bénéficiez d'une visibilité accrue et de missions régulières."
-    },
-    {
-        image: 'https://images.unsplash.com/photo-1621905251918-48416bd8575a?w=1600&h=900&fit=crop',
-        title: <>VALORISEZ VOTRE SAVOIR-FAIRE<br />AUPRÈS DES MEILLEURS</>,
-        subtitle: "Travaillez avec des clients sérieux et développez votre carrière."
-    }
-];
-
-const Candidats: React.FC = () => {
-    const navigate = useNavigate();
-    return (
-        <div className="page-candidats">
-
-            {/* Hero Carousel */}
-            <HeroCarousel
-                slides={candidatSlides}
-                ctaLink="/devenir-membre"
-                ctaText="Devenir membre"
-                className="cand-hero-carousel"
-            />
-
-            {/* Section Domaines d'expertises */}
-            <section className="cand-expertise section">
-                <div className="container">
-                    <h2 className="cand-section-title">Nos domaines d'expertises</h2>
-
-                    <div className="cand-expertise-grid">
-                        {expertiseData.map((category, idx) => (
-                            <div key={idx} className="cand-expertise-card">
-                                <h3 className="cand-category-title">{category.category}</h3>
-                                <ul className="cand-job-list">
-                                    {category.jobs.map((job, jIdx) => (
-                                        <li key={jIdx} className="cand-job-item">
-                                            <span className="cand-job-title">{job.title}</span>
-                                            <span className="cand-job-dots"></span>
-                                            <span className="cand-job-positions">{job.positions} postes</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                                <button className="btn btn-primary cand-apply-btn" onClick={() => navigate('/inscription/technicien')}>
-                                    Postuler maintenant
-                                </button>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            <Footer />
+const Candidats = () => (
+  <>
+    <Ouverture image="technicien-cle-large" alt="Un technicien souriant, une clé à la main" cadrage="100% 50%" cadrageTel="82% 50%" tailleTitre={46} tailleTitreTel={34} titre="Devenir technicien Reliance, simple et sécuritaire">
+      <div className="vt-sur-sombre">
+        <Points couleur="#ffffff" textes={['Nous vérifions et certifions votre profil professionnel', 'Nous vous connectons avec des clients qualifiés', 'Nous garantissons le paiement de vos interventions', 'Nous vous accompagnons dans votre développement']} />
+      </div>
+      <Boutons><Bouton vers="/devenir-membre">Devenir membre</Bouton></Boutons>
+    </Ouverture>
+    <Section conteneur="vt-conteneur--court vt-conteneur--cartes">
+      <div className="vt-grille">
+        <Carte vers="/devenir-membre" image="technicienne-tableau" alt="Une technicienne travaille sur un tableau électrique" cadrage="50% 38%" titre="Rejoignez notre réseau d'experts certifiés" texte="Bénéficiez d'une visibilité accrue et de missions régulières." />
+        <Carte vers="/devenir-membre" image="electricien-boitier" alt="Un électricien casqué répare un boîtier" cadrage="40% 20%" titre="Valorisez votre savoir-faire auprès des meilleurs" texte="Travaillez avec des clients sérieux et développez votre carrière." />
+      </div>
+    </Section>
+    <Section>
+      <div className="vt-pile vt-pile--large" id="metiers">
+        <div className="vt-pile vt-pile--serree">
+          <h2 className="vt-h2">Nos domaines d'expertise</h2>
+          <p className="vt-texte">Trouvez votre métier et créez votre compte.</p>
         </div>
-    );
-};
+        <div className="vt-grille vt-grille--3">
+          {DOMAINES.map((d) => (
+            <div key={d.nom} className="vt-domaine">
+              <div>
+                <div className="vt-domaine-titre"><Icone nom={d.icone} taille={76} /><h3>{d.nom}</h3></div>
+                <ul>{d.metiers.map((m) => <li key={m}>{m}</li>)}</ul>
+              </div>
+              <Bouton vers="/inscription/technicien" large>Postuler maintenant</Bouton>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Section>
+    <Bandeau fond="blanc" titre="Votre métier est dans la liste ?" texte="Créez votre compte et choisissez vos compétences."><Bouton vers="/inscription/technicien" variante="blanc-orange">Postuler maintenant</Bouton></Bandeau>
+    <Footer fond="orange" />
+  </>
+);
 
 export default Candidats;

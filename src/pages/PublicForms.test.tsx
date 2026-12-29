@@ -24,7 +24,7 @@ describe('Contact', () => {
         fireEvent.change(champ('message'), { target: { value: 'Bonjour' } });
     };
 
-    it("envoie nom complet, e-mail et message ; omet le téléphone vide ; vide le formulaire ensuite", async () => {
+    it("envoie nom complet, e-mail et message ; omet le téléphone vide ; la confirmation remplace le formulaire", async () => {
         api.post.mockResolvedValue({});
         rendre();
 
@@ -33,8 +33,8 @@ describe('Contact', () => {
 
         await waitFor(() => expect(api.post).toHaveBeenCalledWith('/contact', { name: 'Dr Jean Dupont', email: 'jean@test.local', phone: undefined, message: 'Bonjour' }));
         expect(await screen.findByText(/message a bien été envoyé/i)).toBeInTheDocument();
-        expect(champ('message')).toHaveValue('');
-        expect(champ('prefix')).toHaveValue('M.');
+        expect(screen.getByText("Retour à l'accueil")).toBeInTheDocument();
+        expect(document.querySelector('form')).toBeNull();
     });
 
     it("transmet le téléphone lorsqu'il est renseigné", async () => {
