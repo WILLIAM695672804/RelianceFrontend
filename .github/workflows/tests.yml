@@ -1,0 +1,28 @@
+name: Tests frontend
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc -b
+      - name: "Lint (les erreurs bloquent ; les avertissements recensent la dette)"
+        run: npm run lint
+      - run: npm run test:coverage
+      - name: "Build de production (valeurs fictives, vérifie la compilation et le garde-fou de configuration)"
+        run: npm run build
+        env:
+          VITE_API_URL: https://api.reliance.example
+          VITE_PUSHER_APP_KEY: cle-ci
+          VITE_PUSHER_HOST: ws.reliance.example
+          VITE_PUSHER_PORT: '443'
+          VITE_PUSHER_SCHEME: https

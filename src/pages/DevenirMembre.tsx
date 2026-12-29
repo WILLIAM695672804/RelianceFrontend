@@ -1,139 +1,47 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { FaCheckCircle } from 'react-icons/fa';
-import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
-import '../styles/variables.css';
-import './DevenirMembre.css';
+import Icone from '../components/vitrine/Icone';
+import { Bouton, Boutons, Ouverture, Points, Section } from '../components/vitrine/Elements';
+import type { NomIcone } from '../components/vitrine/dessins';
 
-const DevenirMembre: React.FC = () => {
-    return (
-        <div className="page-devenir-membre">
-            <Header />
+interface Profil { titre: string; texte: string; vers: string; icone: NomIcone; c1: string; c2: string; ton: string; bouton?: 'blanc' | 'blanc-orange' }
+const PROFILS: Profil[] = [
+  { titre: 'Je suis un client', vers: '/inscription/client', icone: 'personne', c1: '#ffffff', c2: '#17161f', ton: 'orange', bouton: 'blanc-orange', texte: "Découvrez nos ressources pour trouver les meilleurs techniciens pour vos besoins de dépannage, d'installation ou de maintenance !" },
+  { titre: 'Je suis technicien', vers: '/inscription/technicien', icone: 'cle', c1: '#ffffff', c2: '#ff9a52', ton: 'sombre', bouton: 'blanc', texte: "Notre plateforme est ouverte toute l'année pour accueillir les techniciens, électriciens, plombiers, installateurs et professionnels techniques dans leur recherche de missions et de clients." },
+  { titre: 'Je suis une agence', vers: '/inscription/agence', icone: 'agence', c1: '#2b2a36', c2: '#ff6b00', ton: 'gris', texte: 'Vous gérez une équipe de techniciens ? Inscrivez votre agence et gérez vos techniciens, suivez les interventions et développez votre activité.' },
+  { titre: 'Je suis une entreprise', vers: '/inscription/entreprise', icone: 'poste', c1: '#2b2a36', c2: '#ff6b00', ton: 'pale', texte: 'Votre entreprise a besoin de gérer ses interventions techniques internes ? Inscrivez-vous pour accéder à notre réseau de techniciens certifiés.' },
+];
 
-            {/* Section Connexion / Inscription */}
-            <section className="dm-auth section">
-                <div className="container">
-                    <div className="dm-auth-grid">
-                        {/* Left: Already have an account */}
-                        <div className="dm-auth-login">
-                            <h2 className="dm-auth-title">J'ai déjà un compte</h2>
-                            <Link to="/connexion" className="btn btn-primary dm-login-btn">
-                                Connectez-vous maintenant
-                            </Link>
-                        </div>
-
-                        {/* Right: Register */}
-                        <div className="dm-auth-register">
-                            <h2 className="dm-auth-title">Je souhaite m'inscrire</h2>
-                            <p className="dm-auth-desc">
-                                Si vous êtes nouveau, bienvenue ! Vous pouvez créer un compte
-                                pour accéder à des avantages tels que le suivi de vos interventions,
-                                l'historique de votre compte et bien plus encore.
-                            </p>
-
-                            <div className="dm-cards-grid">
-                                {/* Technicien Card */}
-                                <div className="dm-card dm-card-candidat">
-                                    <h3>Je suis technicien</h3>
-                                    <p>
-                                        Notre plateforme est ouverte toute l'année pour accueillir
-                                        les <strong>techniciens, électriciens, plombiers,
-                                            installateurs</strong> et <strong>professionnels techniques</strong> dans
-                                        leur recherche de missions et de clients.
-                                    </p>
-                                    <Link to="/inscription/technicien" className="btn dm-card-btn dm-card-btn-white">
-                                        je m'enregistre
-                                    </Link>
-                                </div>
-
-                                {/* Client Card */}
-                                <div className="dm-card dm-card-entreprise">
-                                    <h3>Je suis un client</h3>
-                                    <p>
-                                        Découvrez nos ressources pour trouver les meilleurs
-                                        techniciens pour vos besoins de dépannage, d'installation
-                                        ou de maintenance !
-                                    </p>
-                                    <p>
-                                        <strong>Et si vous avez besoin d'un technicien fiable
-                                            et certifié ?</strong>
-                                    </p>
-                                    <Link to="/inscription/client" className="btn dm-card-btn dm-card-btn-red">
-                                        je m'enregistre
-                                    </Link>
-                                </div>
-
-                                {/* Agence Card */}
-                                <div className="dm-card dm-card-agence">
-                                    <h3>Je suis une agence</h3>
-                                    <p>
-                                        Vous gérez une <strong>équipe de techniciens</strong> ?
-                                        Inscrivez votre agence et gérez vos techniciens,
-                                        suivez les interventions et développez votre activité.
-                                    </p>
-                                    <Link to="/inscription/agence" className="btn dm-card-btn dm-card-btn-white">
-                                        je m'enregistre
-                                    </Link>
-                                </div>
-
-                                {/* Company Card */}
-                                <div className="dm-card dm-card-company">
-                                    <h3>Je suis une entreprise</h3>
-                                    <p>
-                                        Votre entreprise a besoin de <strong>gérer ses interventions
-                                            techniques internes</strong> ? Inscrivez-vous pour accéder
-                                        à notre réseau de techniciens certifiés.
-                                    </p>
-                                    <Link to="/inscription/entreprise" className="btn dm-card-btn dm-card-btn-red">
-                                        je m'enregistre
-                                    </Link>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* Section Avantages */}
-            <section className="dm-advantages section">
-                <div className="container">
-                    <div className="dm-advantages-content">
-                        <h2 className="dm-advantages-title">Les avantages d'un compte</h2>
-
-                        <ul className="dm-advantages-list">
-                            <li>
-                                <FaCheckCircle className="dm-check-icon" />
-                                <span>
-                                    Présélection des techniciens selon le descriptif de vos besoins
-                                </span>
-                            </li>
-                            <li>
-                                <FaCheckCircle className="dm-check-icon" />
-                                <span>
-                                    Vérification préalable des qualifications et certifications des techniciens
-                                </span>
-                            </li>
-                            <li>
-                                <FaCheckCircle className="dm-check-icon" />
-                                <span>
-                                    Accès à la liste de nos techniciens partenaires certifiés
-                                </span>
-                            </li>
-                            <li>
-                                <FaCheckCircle className="dm-check-icon" />
-                                <span>
-                                    Suivi en temps réel de vos interventions et garantie de satisfaction
-                                </span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
-
-            <Footer />
+const DevenirMembre = () => (
+  <>
+    <Ouverture hauteur={660} image="technicien-cle-large" alt="Un technicien souriant, une clé à la main" cadrage="100% 50%" cadrageTel="82% 50%" titre="Je souhaite m'inscrire">
+      <p>Si vous êtes nouveau, bienvenue ! Vous pouvez créer un compte pour accéder à des avantages tels que le suivi de vos interventions, l'historique de votre compte et bien plus encore.</p>
+      <div className="vt-pile vt-pile--serree">
+        <p className="vt-deja">J'ai déjà un compte</p>
+        <Boutons><Bouton vers="/connexion" variante="blanc">Connectez-vous maintenant</Bouton></Boutons>
+      </div>
+    </Ouverture>
+    <Section conteneur="vt-conteneur--court">
+      <div className="vt-pile vt-pile--large">
+        <h2 className="vt-h2">Choisissez votre profil</h2>
+        <div className="vt-grille">
+          {PROFILS.map((p) => (
+            <div key={p.vers} className={`vt-choix vt-choix--${p.ton} vt-coupe`}>
+              <div><Icone nom={p.icone} taille={56} c1={p.c1} c2={p.c2} /><h3>{p.titre}</h3><p className="vt-texte vt-texte--moyen">{p.texte}</p></div>
+              <Link to={p.vers} className={`vt-bouton${p.bouton ? ` vt-bouton--${p.bouton}` : ''}`} aria-label={`Je m'enregistre : ${p.titre.toLowerCase()}`}>Je m'enregistre</Link>
+            </div>
+          ))}
         </div>
-    );
-};
+      </div>
+    </Section>
+    <Section fond="gris">
+      <div className="vt-duo vt-duo--haut vt-duo--offre">
+        <h2 className="vt-h2">Les avantages d'un compte</h2>
+        <Points textes={['Présélection des techniciens selon le descriptif de vos besoins', 'Vérification préalable des qualifications et certifications des techniciens', 'Accès à la liste de nos techniciens partenaires certifiés', 'Suivi en temps réel de vos interventions et garantie de satisfaction']} />
+      </div>
+    </Section>
+    <Footer fond="gris" />
+  </>
+);
 
 export default DevenirMembre;

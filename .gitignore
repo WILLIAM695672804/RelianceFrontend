@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+.gitnexus
+
+# Rapports de couverture
+coverage

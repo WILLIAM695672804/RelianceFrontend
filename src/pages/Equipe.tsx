@@ -1,53 +1,42 @@
-import React from 'react';
-import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
-import '../styles/variables.css';
-import './Equipe.css';
+import { Bandeau, Bouton, Boutons, Ouverture, Photo, Section } from '../components/vitrine/Elements';
+import { VITRINE } from '../config/vitrine';
 
-const Equipe: React.FC = () => {
-    return (
-        <div className="page-equipe">
-            <Header />
+const PHOTOS = [
+  { image: 'entretien', alt: "Deux femmes discutent autour d'une table", cadrage: '70% 40%' },
+  { image: 'equipe-table', alt: "Une équipe au travail autour d'une table", cadrage: '50% 50%' },
+  { image: 'plan-de-travail', alt: 'Des mains annotent un plan de travail', cadrage: '60% 50%' },
+];
 
-            {/* Section Titre */}
-            <section className="eq-hero section">
-                <div className="container">
-                    <h1 className="eq-title">Equipe</h1>
-                    <p className="eq-subtitle">
-                        Une équipe engagée pour fournir des services techniques de qualité.
-                    </p>
-                </div>
-            </section>
-
-            {/* Section Galerie Photos */}
-            <section className="eq-gallery">
-                <div className="container">
-                    <div className="eq-gallery-grid">
-                        <div className="eq-gallery-item">
-                            <img
-                                src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&h=400&fit=crop"
-                                alt="Équipe Reliance en réunion"
-                            />
-                        </div>
-                        <div className="eq-gallery-item">
-                            <img
-                                src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&h=400&fit=crop"
-                                alt="Équipe Reliance au travail"
-                            />
-                        </div>
-                        <div className="eq-gallery-item">
-                            <img
-                                src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=600&h=400&fit=crop"
-                                alt="Équipe Reliance ensemble"
-                            />
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <Footer />
+const Equipe = () => (
+  <>
+    <Ouverture voile hauteur={620} tailleTitre={72} image="plan-de-travail" alt="Des mains annotent un plan de travail" cadrageTel="78% 50%" titre="Équipe">
+      <p>Une équipe engagée pour fournir des services techniques de qualité.</p>
+      <Boutons><Bouton vers="/qui-sommes-nous">Qui sommes-nous</Bouton></Boutons>
+    </Ouverture>
+    {VITRINE.equipe.length > 0 && (
+      <Section>
+        <div className="vt-pile vt-pile--large">
+          <h2 className="vt-h2">Les personnes derrière Reliance</h2>
+          <div className="vt-grille vt-grille--4">
+            {VITRINE.equipe.map((m) => (
+              <div key={m.nom} className="vt-equipier"><img src={m.photo} alt={`Portrait de ${m.nom}`} loading="lazy" /><h3 className="vt-h3">{m.nom}</h3><p className="vt-texte vt-texte--moyen">{m.fonction}</p></div>
+            ))}
+          </div>
         </div>
-    );
-};
+      </Section>
+    )}
+    <Section fond="gris">
+      <div className="vt-pile vt-pile--large">
+        <h2 className="vt-h2">Au travail, ensemble</h2>
+        <div className="vt-grille vt-grille--3 vt-grille--images">
+          {PHOTOS.map((p) => <div key={p.image} className="vt-cadre-photo vt-cadre-photo--bas vt-revele"><Photo {...p} /></div>)}
+        </div>
+      </div>
+    </Section>
+    <Bandeau fond="gris" titre="Une question pour l'équipe ?" texte="Nous vous répondrons rapidement."><Bouton vers="/contact" variante="blanc-orange">Nous contacter</Bouton></Bandeau>
+    <Footer fond="orange" />
+  </>
+);
 
 export default Equipe;
