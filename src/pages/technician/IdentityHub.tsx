@@ -239,6 +239,7 @@ const IdentityHub: React.FC = () => {
                 </div>
 
                 <div className="tech-profile-actions">
+                    <button className="tech-btn-public" onClick={() => navigate('/technicien/mon-agence')}>Mon agence</button>
                     <button className="tech-btn-public" onClick={() => profile?.id && navigate(`/artisan/${profile.id}`)}>Public View</button>
                     <button className="tech-btn-share" onClick={() => { if (profile?.id) { navigator.clipboard?.writeText(`${window.location.origin}/artisan/${profile.id}`); alert('Lien du profil copié !'); } }}>
                         <span className="material-symbols-outlined">share</span>

@@ -30,3 +30,9 @@
 .agency-member-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .agency-member-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .agency-member-actions button.neutre { border-color: var(--tech-outline-variant); color: var(--tech-on-surface); }
+.agency-inline { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.agency-inline input { flex: 1 1 14rem; width: auto; }
+.agency-invitations { margin-top: 1.5rem; }
+.agency-reponse { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.agency-btn.secondaire { background: none; border: 1px solid var(--tech-outline-variant); color: var(--tech-on-surface); }
+.agency-info-card + .agency-info-card { margin-top: 1rem; }

@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { FaStar, FaMapMarkerAlt, FaCheckCircle, FaWrench, FaComments } from 'react-icons/fa';
 import api from '../../services/api';
 import { Loading } from '../../components/common/AsyncStates';
+import AgencyBadge from '../../components/common/AgencyBadge';
 import './TechProfile.css';
 
 const PublicTechProfile: React.FC = () => {
@@ -60,6 +61,7 @@ const PublicTechProfile: React.FC = () => {
                 <div className="profile-main-info">
                     <h1>{techName} {profile?.verified && <FaCheckCircle className="verified-badge" title="Profil Vérifié KYC" />}</h1>
                     <h2>{techProfession}</h2>
+                    <AgencyBadge agency={profile?.agency} />
 
                     <div className="profile-stats-row">
                         <span className="stat-item"><FaStar className="star-icon" /> {(profile?.rating ?? 0).toFixed(1)} ({profile?.num_reviews ?? 0} avis)</span>

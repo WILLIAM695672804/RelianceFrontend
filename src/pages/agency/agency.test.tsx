@@ -15,8 +15,12 @@ const agence = { id: 'a1', name: 'Froid Services', description: null, address: '
 const membre = (id: string, name: string, role: string) => ({ id: `m-${id}`, user_id: id, role, joined_at: '2026-12-29T10:00:00Z', user: { id, name, avatar_url: null, verified: true } });
 const equipe = [membre('u1', 'Responsable', 'admin'), membre('u2', 'Paul Démo', 'member')];
 
+const paul = { id: 'u3', name: 'Paul Annuaire', skills: [{ name: 'Froid' }], location: { city: 'Douala' } };
+const invitation = (id: string, status: string) => ({ id, contact: `${id}@test.local`, technician: null, role: 'member', status, expires_at: '2027-01-12T10:00:00Z' });
+const invitations = [invitation('attente', 'pending'), invitation('refus', 'declined')];
+
 const servir = (a: typeof agence | null) => http.get.mockImplementation((url: string) =>
-    Promise.resolve({ data: url === '/my-agency' ? { data: a } : { data: equipe } }) as any);
+    Promise.resolve({ data: { data: url === '/my-agency' ? a : url === '/technicians' ? [paul] : url.endsWith('/invitations') ? invitations : equipe } }) as any);
 const afficher = (page: React.ReactElement) => render(<MemoryRouter>{page}</MemoryRouter>);
 
 describe('espace agence', () => {
@@ -54,14 +58,36 @@ describe('espace agence', () => {
         }));
     });
 
-    it("affiche le refus du serveur à l'ajout d'un membre", async () => {
+    it("invite par contact et affiche le refus du serveur", async () => {
         servir(agence);
-        http.post.mockRejectedValue({ response: { data: { message: 'Seul un technicien au compte actif peut rejoindre une agence.' } } });
+        http.post.mockRejectedValue({ response: { data: { message: 'Une invitation est déjà en attente pour ce technicien.' } } });
         afficher(<AgencyMembers />);
-        await userEvent.click(await screen.findByRole('button', { name: 'Ajouter un technicien' }));
-        await userEvent.type(screen.getByLabelText('Identifiant du technicien'), 'x');
-        await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
-        expect(await screen.findByRole('alert')).toHaveTextContent('Seul un technicien');
+        await userEvent.click(await screen.findByRole('button', { name: 'Inviter un technicien' }));
+        await userEvent.type(screen.getByLabelText('Ou inviter par e-mail ou téléphone'), '690000000');
+        await userEvent.click(screen.getByRole('button', { name: "Envoyer l'invitation" }));
+        expect(await screen.findByRole('alert')).toHaveTextContent('déjà en attente');
+        expect(http.post).toHaveBeenCalledWith('/agencies/a1/invitations', { contact: '690000000' });
+    });
+
+    it("invite un technicien trouvé par son nom", async () => {
+        servir(agence);
+        http.post.mockResolvedValue({ data: { message: 'Invitation envoyée : le technicien doit la confirmer.' } } as any);
+        afficher(<AgencyMembers />);
+        await userEvent.click(await screen.findByRole('button', { name: 'Inviter un technicien' }));
+        await userEvent.type(screen.getByLabelText('Chercher par nom'), 'Paul');
+        await userEvent.click(screen.getByRole('button', { name: 'Rechercher' }));
+        await userEvent.click(await screen.findByRole('button', { name: 'Inviter Paul Annuaire' }));
+        expect(await screen.findByRole('status')).toHaveTextContent('Invitation envoyée');
+        expect(http.post).toHaveBeenCalledWith('/agencies/a1/invitations', { user_id: 'u3' });
+    });
+
+    it("suit les invitations et n'annule que celles en attente", async () => {
+        servir(agence);
+        http.delete.mockResolvedValue({ data: {} } as any);
+        afficher(<AgencyMembers />);
+        expect(await screen.findByText('Invitation refusée')).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: "Annuler l'invitation" }));
+        await waitFor(() => expect(http.delete).toHaveBeenCalledWith('/agencies/a1/invitations/attente'));
     });
 
     it('retire un technicien après confirmation, jamais soi-même', async () => {

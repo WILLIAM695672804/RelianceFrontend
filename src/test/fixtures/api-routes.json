@@ -858,5 +858,37 @@
  {
   "method": "PUT",
   "uri": "api/v1/technician/profile"
+ },
+ {
+  "method": "PUT",
+  "uri": "api/v1/admin/agencies/{id}/validation"
+ },
+ {
+  "method": "GET",
+  "uri": "api/v1/agencies/{id}/invitations"
+ },
+ {
+  "method": "POST",
+  "uri": "api/v1/agencies/{id}/invitations"
+ },
+ {
+  "method": "DELETE",
+  "uri": "api/v1/agencies/{id}/invitations/{invitationId}"
+ },
+ {
+  "method": "GET",
+  "uri": "api/v1/agency-invitations"
+ },
+ {
+  "method": "POST",
+  "uri": "api/v1/agency-invitations/{id}/accept"
+ },
+ {
+  "method": "POST",
+  "uri": "api/v1/agency-invitations/{id}/decline"
+ },
+ {
+  "method": "POST",
+  "uri": "api/v1/my-agency/leave"
  }
 ]

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { notificationService } from '../../services/notificationService';
 import './Notifications.css';
 
@@ -11,6 +12,15 @@ interface Notification {
   read_at: string | null;
   created_at: string;
 }
+
+/** Page à ouvrir pour les notifications d'agence, dont certaines attendent une réponse. */
+const AGENCY_LINKS: Record<string, [string, string]> = {
+  agency_invitation: ['/technicien/mon-agence', "Répondre à l'invitation"],
+  agency_member_removed: ['/technicien/mon-agence', 'Voir mon agence'],
+  agency_invitation_accepted: ['/agence/membres', 'Voir mon équipe'],
+  agency_invitation_declined: ['/agence/membres', 'Voir mon équipe'],
+  agency_member_left: ['/agence/membres', 'Voir mon équipe'],
+};
 
 const Notifications: React.FC = () => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -92,7 +102,9 @@ const Notifications: React.FC = () => {
         </div>
       ) : (
         <div className="notif-list">
-          {notifications.map((n) => (
+          {notifications.map((n) => {
+            const lien = AGENCY_LINKS[n.payload?.type];
+            return (
             <div
               key={n.id}
               className={`notif-item ${n.is_read ? 'read' : 'unread'}`}
@@ -104,10 +116,12 @@ const Notifications: React.FC = () => {
               <div className="notif-content">
                 <h4>{n.title}</h4>
                 <p>{n.body}</p>
+                {lien && <p><Link to={lien[0]}>{lien[1]}</Link></p>}
                 <span className="notif-time">{timeAgo(n.created_at)}</span>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

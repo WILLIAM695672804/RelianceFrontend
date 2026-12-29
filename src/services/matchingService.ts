@@ -6,6 +6,8 @@ export interface MatchedTechnician {
   id: string;
   name: string;
   avatar_url: string | null;
+  /** Agence validée dont le technicien est membre ; `null` s'il est indépendant. */
+  agency?: { id: string; name: string } | null;
   rating: number;
   num_reviews: number;
   verified: boolean;

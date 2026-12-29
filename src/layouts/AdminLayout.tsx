@@ -12,6 +12,7 @@ const AdminLayout: React.FC = () => {
         if (path.includes('dashboard')) return 'Dashboard';
         if (path.includes('users')) return 'Gestion des Utilisateurs';
         if (path.includes('technicians')) return 'Approbation Techniciens';
+        if (path.includes('agences')) return 'Validation des agences';
         if (path.includes('kyc')) return 'Validation KYC';
         if (path.includes('finances')) return 'Finances';
         if (path.includes('fees')) return 'Frais & Commissions';
@@ -27,6 +28,7 @@ const AdminLayout: React.FC = () => {
         { to: "/admin/dashboard", icon: "dashboard", label: "Dashboard" },
         { to: "/admin/users", icon: "group", label: "Utilisateurs" },
         { to: "/admin/technicians", icon: "engineering", label: "Techniciens" },
+        { to: "/admin/agences", icon: "groups", label: "Agences" },
         { to: "/admin/kyc", icon: "verified_user", label: "KYC" },
         { to: "/admin/demandes", icon: "assignment", label: "Demandes" },
         { to: "/admin/finances", icon: "account_balance", label: "Finances" },

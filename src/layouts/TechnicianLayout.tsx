@@ -21,6 +21,7 @@ const TechnicianLayout: React.FC = () => {
         if (path.includes('/mission')) return 'Détail Mission';
         if (path.includes('wallet') || path.includes('retrait')) return 'Finance & Portefeuille';
         if (path.includes('identite')) return 'Profil Professionnel';
+        if (path.includes('mon-agence')) return 'Mon agence';
         if (path.includes('audit-sla')) return 'Audit SLA';
         if (path.includes('competences')) return 'Matrice de Compétences';
         return 'Espace Technicien';

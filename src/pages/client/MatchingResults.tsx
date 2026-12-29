@@ -2,6 +2,7 @@ import axios from 'axios';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import './MatchingResults.css';
+import AgencyBadge from '../../components/common/AgencyBadge';
 import requestService from '../../services/requestService';
 import type { MatchedTechnician } from '../../services/matchingService';
 import { createAppointment } from '../../services/operationsService';
@@ -176,6 +177,7 @@ const MatchingResults: React.FC = () => {
                                                 <div>
                                                     <h3 className="mr-tech-name">{tech.name}</h3>
                                                     <p className="mr-tech-role">Expert certifié Reliance</p>
+                                                    <AgencyBadge agency={tech.agency} />
                                                 </div>
                                                 <div className="mr-tech-match-wrapper">
                                                     <div className="mr-tech-match">

@@ -95,6 +95,8 @@ const AgencyLayout = lazy(() => import('./layouts/AgencyLayout'));
 const AgencyDashboard = lazy(() => import('./pages/agency/AgencyDashboard'));
 const AgencyMembers = lazy(() => import('./pages/agency/AgencyMembers'));
 const AgencyProfile = lazy(() => import('./pages/agency/AgencyProfile'));
+const AdminAgencies = lazy(() => import('./pages/admin/AdminAgencies'));
+const MyAgency = lazy(() => import('./pages/technician/MyAgency'));
 
 const ChargementPage = () => <div className="page-loading" role="status" aria-live="polite">Chargement…</div>;
 
@@ -171,6 +173,7 @@ function App() {
             <Route path="wallet" element={<Wallet />} />
             <Route path="wallet/historique" element={<TransactionHistory />} />
             <Route path="identite" element={<IdentityHub />} />
+            <Route path="mon-agence" element={<MyAgency />} />
             <Route path="avis" element={<ReviewsList />} />
             <Route path="audit-sla" element={<SlaAuditLog />} />
             <Route path="notifications" element={<Notifications />} />
@@ -189,6 +192,7 @@ function App() {
             <Route path="dashboard" element={<AdminDashboard />} />
             <Route path="users" element={<AdminUsers />} />
             <Route path="technicians" element={<AdminTechnicians />} />
+            <Route path="agences" element={<AdminAgencies />} />
             <Route path="kyc" element={<AdminKyc />} />
             <Route path="litiges" element={<AdminDisputes />} />
             <Route path="promotions" element={<AdminUpgradeRequests />} />
